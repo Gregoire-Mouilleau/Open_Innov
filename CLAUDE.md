@@ -75,6 +75,7 @@ Prêt pour l'étape suivante ?
 | ADR-0002 | CI/CD via self-hosted runner — 0 quota consommé, runner sur machine locale |
 | ADR-0003 | GitFlow main/develop/feature — ownership mobile/ = coéquipier, backend_next/ = moi |
 | ADR-0004 | Auth JWT stateless avec `jose` — access token 15min + refresh token 7j, compatible Expo + web admin |
+| ADR-0005 | Décisions front Expo — breakpoint 820px, widgets draggables, i18n maison, migration SecureStore planifiée |
 
 Détail dans `doc/adr/`.
 
@@ -83,10 +84,10 @@ Détail dans `doc/adr/`.
 ## Roadmap (état macro)
 
 ```
-[ ] Bloc 1 — Socle BDD local
-[ ] Bloc 2 — Intégration Next.js API
-[ ] Bloc 3 — Docker Compose + healthchecks
-[ ] Bloc 4 — Coordination mobile/API
+[x] Bloc 1 — Socle BDD local
+[x] Bloc 2 — Intégration Next.js API
+[x] Bloc 3 — Docker Compose + healthchecks
+[x] Bloc 4 — Coordination mobile/API
 [ ] Bloc 5 — CI/CD self-hosted runner
 [ ] Bloc 6 — Tests E2E
 [ ] Bloc 7 — ELK dashboards [optionnel]
@@ -99,6 +100,6 @@ Détail complet dans `ROADMAP.md`.
 
 ## Reprendre une session (30 secondes)
 
-1. Lire `doc/journal/SESSION-LOG.md` — dernière entrée
+1. Lire `doc/journal/SESSION-LOG-back.md` — dernière entrée
 2. Champ **"Prochain démarrage"** = première action à faire
 3. Coder
