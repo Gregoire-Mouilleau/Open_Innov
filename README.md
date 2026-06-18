@@ -8,11 +8,26 @@
 ## Structure du projet
 ```
 Open_Innov/
-  backend_next/         ← Next.js 16 (API REST + Admin web)
-    app/db/             ← Scripts SQL
-    scripts/seed.ts     ← Seed BDD
-  mobile/               ← Expo / React Native (terrain)
-  ROADMAP.md            ← État d'avancement
+  backend_next/               ← Next.js 16 (API REST + Admin web)
+    app/api/                  ← Routes API (auth, farms, parcelles, kits, mesures…)
+    app/db/                   ← Scripts SQL (schéma + hypertable)
+    lib/                      ← Auth JWT, clients DB (pg, mongo, minio)
+    scripts/seed.ts           ← Seed BDD
+    CLAUDE.md                 ← Mémoire session backend (Rudolph)
+  mobile/                     ← Expo / React Native (terrain)
+    src/screens/              ← Écrans auth + app + dashboard mobile/desktop
+    src/services/api.js       ← Client API centralisé
+    src/hooks/                ← useAuth, useDashboardData
+    CLAUDE.md                 ← Mémoire session front (Grégoire)
+    ROADMAP.md                ← Roadmap front
+  doc/
+    adr/                      ← Architecture Decision Records (ADR-0001 → 0005)
+    journal/
+      SESSION-LOG-back.md     ← Journal sessions backend (Rudolph)
+      SESSION-LOG-front.md    ← Journal sessions front (Grégoire)
+  docker-compose.dev.yml      ← Stack BDD locale (postgres, mongo, minio)
+  ROADMAP.md                  ← Roadmap backend
+  CLAUDE.md                   ← Mémoire session + règles de travail
 ```
 
 ## Installation
@@ -24,8 +39,13 @@ git clone <url> && cd Open_Innov
 
 ### 2. Variables d'environnement
 ```bash
+# Backend
 cp backend_next/.env.example backend_next/.env
 # Éditer backend_next/.env et remplacer les CHANGE_ME
+
+# Mobile
+cp mobile/.env.example mobile/.env
+# Vérifier EXPO_PUBLIC_API_URL=http://localhost:3000
 ```
 
 ### 3. Lancer la stack BDD
@@ -89,6 +109,7 @@ npm run db:seed
 | POST | `/api/auth/register/employee` | Inscription employé — admin requis `{ email, password, first_name, last_name, company_id? }` |
 | POST | `/api/auth/login` | Connexion `{ email, password }` |
 | POST | `/api/auth/refresh` | Renouvellement access token (cookie refresh) |
+| POST | `/api/auth/change-password` | Changement mot de passe (auth requis) `{ current_password, new_password }` |
 
 ## API — Météo
 
@@ -163,8 +184,48 @@ Paramètres :
 | Méthode | Endpoint | Description |
 |---|---|---|
 | GET | `/api/users` | Liste des utilisateurs (admin requis) |
+| GET | `/api/users/me` | Profil de l'utilisateur connecté |
 | PUT | `/api/users/[id]` | Modifier un utilisateur (admin requis) |
 | DELETE | `/api/users/[id]` | Supprimer un utilisateur (admin requis) |
+
+## API — Alertes
+
+| Méthode | Endpoint | Description |
+|---|---|---|
+| GET | `/api/alertes` | Liste des alertes de la company `?limit=20&severite=critical,warning&lu=false&parcelle_id=X` |
+| POST | `/api/alertes` | Créer une alerte |
+| PUT | `/api/alertes/[id]` | Modifier une alerte |
+| DELETE | `/api/alertes/[id]` | Supprimer une alerte |
+
+## API — Capteurs
+
+| Méthode | Endpoint | Description |
+|---|---|---|
+| GET | `/api/capteurs` | Liste des capteurs `?farm_id=X` (avec coordonnées GPS) |
+| POST | `/api/capteurs` | Créer un capteur |
+
+## API — Caméras
+
+| Méthode | Endpoint | Description |
+|---|---|---|
+| GET | `/api/cameras` | Liste des caméras `?farm_id=X` |
+| POST | `/api/cameras` | Créer une caméra |
+
+## API — Cultures
+
+| Méthode | Endpoint | Description |
+|---|---|---|
+| GET | `/api/cultures` | Catalogue des cultures et leurs plages optimales (sol, temp, humidité) |
+| POST | `/api/cultures` | Créer une culture |
+
+## API — Rôles
+
+| Méthode | Endpoint | Description |
+|---|---|---|
+| GET | `/api/roles` | Liste des rôles de la company |
+| POST | `/api/roles` | Créer un rôle `{ nom, base_role, permissions[] }` |
+| PUT | `/api/roles/[id]` | Modifier un rôle (admin requis) |
+| DELETE | `/api/roles/[id]` | Supprimer un rôle (admin requis) |
 
 ## Développement
 ```bash
