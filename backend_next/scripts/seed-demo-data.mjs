@@ -8,15 +8,18 @@
 
 import pg from 'pg';
 import { MongoClient } from 'mongodb';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+import dotenv from 'dotenv';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: resolve(__dirname, '../.env') });
 
 const USER_EMAIL = 'gregoire.mouilleau@gmail.com';
 
-const pgClient = new pg.Client({
-  host: 'localhost', port: 5432,
-  database: 'techfarm', user: 'techfarm', password: 'techfarm123',
-});
+const pgClient = new pg.Client({ connectionString: process.env.DATABASE_URL });
 
-const mongoClient = new MongoClient('mongodb://techfarm:techfarm123@localhost:27017/techfarm?authSource=admin');
+const mongoClient = new MongoClient(process.env.MONGODB_URI);
 
 // ─── Helpers ──────────────────────────────────────────────────
 

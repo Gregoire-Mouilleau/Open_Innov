@@ -1,0 +1,81 @@
+# Stack d'analyse de code SonarQube — découplée de la stack applicative.
+# Usage :
+#   1) Démarrer le serveur : docker compose -f docker-compose.sonar.yml up -d
+#   2) UI : http://localhost:9100  (admin/admin au 1er login, changement de mot de passe imposé)
+#   3) Générer un token dans My Account > Security, puis :
+#        SONAR_TOKEN=xxx docker compose -f docker-compose.sonar.yml --profile scan run --rm scanner_backend
+#        SONAR_TOKEN=xxx docker compose -f docker-compose.sonar.yml --profile scan run --rm scanner_mobile
+services:
+  # Fixe vm.max_map_count pour l'Elasticsearch embarqué de SonarQube (requis, sinon ES refuse de démarrer).
+  sonar_sysctl:
+    image: busybox:1.36
+    container_name: techfarm_sonar_sysctl
+    privileged: true
+    command: ["sysctl", "-w", "vm.max_map_count=524288"]
+
+  sonar_db:
+    image: postgres:16
+    container_name: techfarm_sonar_db
+    environment:
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: sonar
+      POSTGRES_DB: sonar
+    volumes:
+      - sonar_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sonar -d sonar"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  sonarqube:
+    image: sonarqube:community
+    container_name: techfarm_sonarqube
+    depends_on:
+      sonar_sysctl:
+        condition: service_completed_successfully
+      sonar_db:
+        condition: service_healthy
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://sonar_db:5432/sonar
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: sonar
+    ports:
+      - "9100:9000"   # 9000 occupé par Hadoop namenode -> on expose sur 9100
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9000/api/system/status | grep -q '\"status\":\"UP\"' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+
+  # Scanners (ne démarrent pas par défaut : profil "scan" requis).
+  scanner_backend:
+    image: sonarsource/sonar-scanner-cli:latest
+    container_name: techfarm_scanner_backend
+    profiles: ["scan"]
+    environment:
+      SONAR_HOST_URL: "http://sonarqube:9000"
+      SONAR_TOKEN: "${SONAR_TOKEN}"
+    volumes:
+      - ./backend_next:/usr/src
+
+  scanner_mobile:
+    image: sonarsource/sonar-scanner-cli:latest
+    container_name: techfarm_scanner_mobile
+    profiles: ["scan"]
+    environment:
+      SONAR_HOST_URL: "http://sonarqube:9000"
+      SONAR_TOKEN: "${SONAR_TOKEN}"
+    volumes:
+      - ./mobile:/usr/src
+
+volumes:
+  sonar_db_data:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_logs:

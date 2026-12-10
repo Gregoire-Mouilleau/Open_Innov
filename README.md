@@ -98,6 +98,7 @@ npm run db:seed
 | MongoDB | localhost:27017 | Alertes + IA |
 | MinIO API | http://localhost:9000 | Stockage fichiers S3 |
 | MinIO Console | http://localhost:9001 | Interface web MinIO |
+| SonarQube | http://localhost:9100 | Analyse qualité de code (audit) |
 
 **Identifiants MinIO console** : `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` dans `backend_next/.env`
 
@@ -188,44 +189,38 @@ Paramètres :
 | PUT | `/api/users/[id]` | Modifier un utilisateur (admin requis) |
 | DELETE | `/api/users/[id]` | Supprimer un utilisateur (admin requis) |
 
-## API — Alertes
+## Tests
 
-| Méthode | Endpoint | Description |
-|---|---|---|
-| GET | `/api/alertes` | Liste des alertes de la company `?limit=20&severite=critical,warning&lu=false&parcelle_id=X` |
-| POST | `/api/alertes` | Créer une alerte |
-| PUT | `/api/alertes/[id]` | Modifier une alerte |
-| DELETE | `/api/alertes/[id]` | Supprimer une alerte |
+Tests unitaires backend avec **Vitest** (logique d'authentification & permissions).
 
-## API — Capteurs
+```bash
+cd backend_next
+npm run test            # lance les tests
+npm run test:coverage   # tests + rapport de couverture (génère coverage/lcov.info)
+```
 
-| Méthode | Endpoint | Description |
-|---|---|---|
-| GET | `/api/capteurs` | Liste des capteurs `?farm_id=X` (avec coordonnées GPS) |
-| POST | `/api/capteurs` | Créer un capteur |
+Le rapport `coverage/lcov.info` est consommé par SonarQube (couverture visible dans le dashboard).
 
-## API — Caméras
+## Analyse de code (SonarQube)
 
-| Méthode | Endpoint | Description |
-|---|---|---|
-| GET | `/api/cameras` | Liste des caméras `?farm_id=X` |
-| POST | `/api/cameras` | Créer une caméra |
+Stack d'audit qualité, découplée de l'application (compose dédié `docker-compose.sonar.yml`).
 
-## API — Cultures
+```bash
+# 1. Démarrer le serveur (premier boot ~2 min, ~2-3 Go RAM)
+docker compose -f docker-compose.sonar.yml up -d
 
-| Méthode | Endpoint | Description |
-|---|---|---|
-| GET | `/api/cultures` | Catalogue des cultures et leurs plages optimales (sol, temp, humidité) |
-| POST | `/api/cultures` | Créer une culture |
+# 2. Ouvrir http://localhost:9100 (admin/admin au 1er login, changement de mot de passe imposé)
+#    Puis My Account > Security > générer un token
 
-## API — Rôles
+# 3. Lancer les analyses (remplacer <token>)
+SONAR_TOKEN=<token> docker compose -f docker-compose.sonar.yml --profile scan run --rm scanner_backend
+SONAR_TOKEN=<token> docker compose -f docker-compose.sonar.yml --profile scan run --rm scanner_mobile
 
-| Méthode | Endpoint | Description |
-|---|---|---|
-| GET | `/api/roles` | Liste des rôles de la company |
-| POST | `/api/roles` | Créer un rôle `{ nom, base_role, permissions[] }` |
-| PUT | `/api/roles/[id]` | Modifier un rôle (admin requis) |
-| DELETE | `/api/roles/[id]` | Supprimer un rôle (admin requis) |
+# 4. Arrêter le serveur quand inutilisé (libère ~2-3 Go RAM)
+docker compose -f docker-compose.sonar.yml stop
+```
+
+> Nécessite la dernière version community de SonarQube (analyseur TypeScript récent compatible `moduleResolution: bundler` de Next.js 16).
 
 ## Développement
 ```bash
