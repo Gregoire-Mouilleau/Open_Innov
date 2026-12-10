@@ -1,11 +1,13 @@
 # TechFarm — Service IA
 
-Service Python (FastAPI + scikit-learn) qui ajoute deux briques d'intelligence artificielle à TechFarm :
+Service Python (FastAPI, scikit-learn, PyTorch) qui ajoute quatre briques d'intelligence artificielle à TechFarm :
 
 | Modèle | Ce qu'il fait | Technique | Où va le résultat |
 |---|---|---|---|
 | **Prévision d'irrigation** (`irrigation_predictor_v1`) | Prédit l'humidité du sol dans 24 h si l'on n'irrigue pas, la compare à la plage idéale de la culture et recommande : irriguer (mm et m³), attendre la pluie ou ne rien faire | `HistGradientBoostingRegressor` + règles agronomiques | table `prediction_ia` |
 | **Détection d'anomalies** (`anomaly_detector_v1`) | Repère les capteurs défectueux ou les données suspectes : valeur impossible, capteur figé, capteur muet, pic ou chute inhabituels (y compris des données falsifiées, côté cybersécurité OT) | Règles + `IsolationForest` (non supervisé), un modèle par type de capteur | table `alerte` (`type = 'anomalie'`) et `mesure.qualite = 0` |
+| **Maladies par photo** (`maladie_mobilenet_v1`) | Reconnaît sur une photo de feuille 21 cas (maïs, vigne, pomme de terre, tomate — sains ou malades : mildiou, rouille, black-rot…) et donne un conseil | Réseau de neurones convolutif **MobileNetV3-Small** (PyTorch), entraîné sur PlantVillage | réponse de `POST /maladie` + table `alerte` (`type = 'maladie'`) |
+| **Assistant** (`/assistant`) | Explique l'état d'une parcelle en langage simple et répond aux questions de l'agriculteur | Grand modèle de langage (**Claude**, via l'API Anthropic) nourri des données de la parcelle ; résumé par règles si pas de clé API | réponse de `GET /assistant/{id}` |
 
 ```
 Capteurs IoT ──► mesure (TimescaleDB) ──► ai_service ──► prediction_ia / alerte ──► /api/predictions, /api/alertes ──► app mobile
@@ -41,10 +43,14 @@ Au premier démarrage, le service crée la table `prediction_ia`, entraîne le m
 | POST | `/run/anomalies` | Détection d'anomalies seule |
 | GET | `/irrigation/{parcelle_id}` | Prévision à la volée (sans enregistrer) |
 | POST | `/train/irrigation?source=simulation\|db` | Ré-entraîne le modèle |
+| POST | `/maladie` (multipart : `photo`, `parcelle_id` optionnel) | Diagnostic d'une photo de feuille ; crée une alerte si malade et `parcelle_id` fourni |
+| GET | `/assistant/{parcelle_id}?question=` | Explication en langage simple / réponse à une question |
 
 Côté Next.js :
 - `GET /api/predictions` : dernière prévision par parcelle de l'utilisateur. Options : `?parcelle_id=`, `?type=irrigation`, `?historique=true`.
 - `POST /api/predictions` : relance le service IA (admin uniquement).
+- `POST /api/maladies` : envoie une photo (`multipart/form-data`, champs `photo` et `parcelle_id`).
+- `GET /api/assistant?parcelle_id=3&question=Je dois arroser ?` : réponse de l'assistant.
 
 Exemple de réponse :
 ```json
@@ -68,6 +74,32 @@ Quand les vrais capteurs Arduino auront accumulé quelques semaines de données,
 ```bash
 curl -X POST "http://localhost:8000/train/irrigation?source=db"
 ```
+
+## Modèle maladies : données et entraînement
+
+Le modèle livré (`weights/maladie_mobilenet_v1.pt`, ≈ 6 Mo) a été entraîné sur un échantillon de **3 312 photos** du jeu public [PlantVillage](https://github.com/spMohanty/PlantVillage-Dataset) (licence CC BY-SA 3.0), 21 classes, 128 × 128 pixels, **sans** poids ImageNet (pas d'accès Internet pendant l'entraînement). Sa précision sur les photos de validation est indiquée par `GET /health` (`maladie_model.precision_validation`).
+
+Pour un modèle plus précis, ré-entraînez avec plus d'images et le transfer learning ImageNet (ordinateur connecté à Internet, ~20–40 min sur CPU) :
+```bash
+cd ai_service
+python -m scripts.download_plantvillage --par-classe 400
+python -m scripts.train_maladies --data data/plantvillage/raw/color --epochs 8 --taille 160
+```
+⚠️ PlantVillage = photos de feuilles isolées sur fond uni. Sur des photos prises au champ (fond chargé, plusieurs feuilles), la précision baisse : le service répond « diagnostic incertain » sous 60 % de confiance.
+
+Tester avec une photo :
+```bash
+curl -F "photo=@feuille.jpg" http://localhost:8000/maladie
+```
+
+## Assistant : activer le LLM
+
+Sans configuration, l'assistant rédige un résumé par règles. Pour des réponses rédigées et les questions libres, ajoutez une clé API Anthropic dans `backend_next/.env` :
+```
+ANTHROPIC_API_KEY=sk-ant-...
+AI_LLM_MODEL=claude-haiku-5-5
+```
+Le LLM ne reçoit que les données de la parcelle (mesures, conseil d'irrigation, alertes) et a pour consigne de ne rien inventer.
 
 ## Scripts de démo (soutenance)
 
@@ -103,5 +135,6 @@ cd ai_service && python -m pytest tests
 
 ## Pistes suivantes
 - Widget « Irrigation IA » dans l'app mobile, branché sur `GET /api/predictions`.
-- Détection de maladies par image (caméras + photos MinIO), avec un MobileNet en transfer learning sur PlantVillage.
+- Ré-entraîner le modèle maladies avec plus d'images, le transfer learning ImageNet et des photos prises au champ.
+- Bouton « Photographier une feuille » dans l'app mobile, branché sur `POST /api/maladies`.
 - Pilotage automatique de la pompe à partir de l'action `irriguer`.

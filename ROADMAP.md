@@ -106,7 +106,8 @@ Décisions techniques dans `doc/adr/`.
 - [x] 9.3 — Détection d'anomalies (règles + IsolationForest) → table `alerte`, mesures marquées `qualite = 0`
 - [x] 9.4 — Route `GET/POST /api/predictions`, scripts de démo, tests unitaires
 - [ ] 9.5 — Widget « Irrigation IA » dans l'app mobile
-- [ ] 9.6 — Détection de maladies par image (caméras / MinIO)
+- [x] 9.6 — Détection de maladies par photo (MobileNetV3-Small, PlantVillage) → `POST /api/maladies`, alerte `maladie`
+- [x] 9.7 — Assistant en langage simple (LLM Claude, repli par règles) → `GET /api/assistant`
 
 **Livrables :** `curl -X POST localhost:8000/run` → prévisions et alertes en BDD. Voir `ai_service/README.md`.
 
