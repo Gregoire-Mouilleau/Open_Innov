@@ -1012,7 +1012,6 @@ const st = StyleSheet.create({
   addForm:     { backgroundColor: '#111e2e', borderRadius: 10, padding: 16, gap: 12, borderWidth: 1, borderColor: COLORS.border, marginBottom: 4 },
   zonesSummary:    { backgroundColor: COLORS.accent + '22', borderRadius: 8, borderWidth: 1, borderColor: COLORS.accent + '55', padding: 10 },
   zonesSummaryTxt: { color: COLORS.accent, fontSize: 13, fontWeight: '600' },
-  row2:        { flexDirection: 'row', gap: 12 },
   field:       { flex: 1, gap: 6 },
   fieldLabel:  { color: COLORS.textSecondary, fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.4 },
   input:       { backgroundColor: '#1a2535', borderRadius: 8, borderWidth: 1, borderColor: COLORS.border, color: COLORS.text, fontSize: 14, paddingHorizontal: 14, paddingVertical: 11 },
