@@ -1,9 +1,11 @@
 import pg from 'pg';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+import dotenv from 'dotenv';
 
-const client = new pg.Client({
-  host: 'localhost', port: 5432,
-  database: 'techfarm', user: 'techfarm', password: 'techfarm123',
-});
+dotenv.config({ path: resolve(dirname(fileURLToPath(import.meta.url)), '../.env') });
+
+const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 await client.connect();
 
 // 1. Passer l'user admin → gerant
