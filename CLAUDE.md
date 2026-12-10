@@ -76,6 +76,7 @@ Prêt pour l'étape suivante ?
 | ADR-0003 | GitFlow main/develop/feature — ownership mobile/ = coéquipier, backend_next/ = moi |
 | ADR-0004 | Auth JWT stateless avec `jose` — access token 15min + refresh token 7j, compatible Expo + web admin |
 | ADR-0005 | Décisions front Expo — breakpoint 820px, widgets draggables, i18n maison, migration SecureStore planifiée |
+| ADR-0006 | Carte IoT — Raspberry Pi pour le prototype, ESP32 + passerelle Pi (LoRa/Wi-Fi) en cible terrain [Proposé] |
 
 Détail dans `doc/adr/`.
 

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette ferme connectée</title>
+<meta name="claude:search" content="Fiche technique de la maquette IoT d'une ferme connectée à base de Raspberry Pi et d'ESP32-CAM. Elle montre la couverture du besoin, deux scénarios de caméra (ESP32-CAM ou OV5647), la liste des composants avec les prix, les schémas de câblage et le plan de montage étape par étape. Ressemble à une datasheet d'électronique ou à un guide de montage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineering build sheet for a student team
+   IDEA an electronics datasheet: title strip, exact panels, pin tables
+   PICTURE the system diagram: Pi at the centre, sensors in, pump/LEDs/API out
+   COLOUR white, black, cobalt #1240e0 strip and signal lines, pale #eef2ff zones
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT strip, finding + figures, full-width diagram, then tables and steps; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0b0f,#e8ecff);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#c3ccec,#2c3657);--mute:light-dark(#4a5068,#a3abc8);--co:light-dark(#1240e0,#86a2ff);--ok:light-dark(#157a43,#4ade80);--warn:light-dark(#a14a06,#fbbf24);--red:light-dark(#c81e1e,#ff7b7b);--blu:light-dark(#1d4ed8,#7cb1ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h2{font-size:26px;margin-bottom:14px}
+h3{font-size:18px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.strip{background:#1240e0;color:#fff;padding:14px max(5vw,16px);font:600 15px "Space Grotesk",sans-serif}
+.strip .in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lead{font-size:18px;max-width:62ch;margin:14px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:22px}
+.kpis div{background:var(--zone);padding:14px 16px}
+.kpis b{display:block;font:600 clamp(26px,3.4vw,34px)/1.1 "Space Grotesk",sans-serif;color:var(--co);white-space:nowrap}
+.kpis span{font-size:14px;color:var(--mute)}
+nav.scroll{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+nav a{color:var(--co);border:1px solid var(--line);padding:8px 12px;text-decoration:none;font-size:14px;min-height:40px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--zone);outline:2px solid var(--co)}
+.scroll{overflow-x:auto}
+figure{margin:22px 0 0;border:1px solid var(--line);background:var(--bg)}
+figure .scroll{padding:16px}
+figcaption{border-top:1px solid var(--line);padding:10px 16px;font-size:14px;color:var(--mute);background:var(--zone)}
+svg{display:block;width:100%;height:auto}
+svg text{fill:currentColor;font:13px Inter,sans-serif}
+svg .b{font:600 14px "Space Grotesk",sans-serif}
+svg .sm{font-size:12px;fill:var(--mute)}
+svg .co{fill:var(--co)}
+.bx{fill:var(--zone);stroke:var(--line);stroke-width:1.2}
+.pi{fill:var(--zone);stroke:var(--co);stroke-width:2.4}
+.w{stroke:currentColor;stroke-width:1.6;fill:none}
+.sig{stroke:var(--co);stroke-width:2;fill:none}
+.zone{background:var(--zone)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px;align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 14px "Space Grotesk",sans-serif;border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:600}
+.t{display:inline-block;font-size:13px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.ok{color:var(--ok)}.wa{color:var(--warn)}.mu{color:var(--mute)}
+code{font:14px ui-monospace,Consolas,monospace;background:var(--zone);padding:1px 5px;overflow-wrap:anywhere}
+.have{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.have li{border:1px solid var(--ok);color:var(--ok);padding:6px 10px;font-size:14px}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.seg{display:flex;flex-wrap:wrap;gap:0;margin:6px 0 12px}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--co);background:var(--bg);color:var(--co);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--co);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+ol.steps li{counter-increment:s;background:var(--bg);padding:16px 16px 16px 64px;position:relative}
+ol.steps li::before{content:counter(s);position:absolute;left:16px;top:14px;font:600 28px/1 "Space Grotesk",sans-serif;color:var(--co)}
+ol.steps p{margin:6px 0 0;font-size:15px}
+.test{font-size:14px;color:var(--mute)}
+ul.warn{margin:0;padding-left:20px}ul.warn li{margin:6px 0}
+footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;text-align:right}.stack td::before{content:attr(data-l);font-weight:600;text-align:left}}
+</style>
+</head>
+<body>
+<div class="strip"><div class="in"><span>TechFarm · Lot 2 Terrain et intelligence</span><span>Fiche de montage · maquette v1</span></div></div>
+
+<header class="band"><div class="in">
+<h1>Maquette ferme connectée : les composants couvrent le besoin</h1>
+<p class="lead">Les 7 capteurs correspondent aux 7 types de capteurs déjà définis en base, et l'arrosage automatique comme la caméra sont couverts. Il reste 13 pièces à acheter : environ 84 € avec l'ESP32-CAM déjà en stock, ou environ 89 € avec une caméra OV5647 branchée sur le Pi.</p>
+<div class="kpis">
+<div><b>7 / 7</b><span>types de capteurs couverts</span></div>
+<div><b>84–89 €</b><span>à acheter selon la caméra : ESP32-CAM ou OV5647</span></div>
+<div><b>7</b><span>composants déjà en stock</span></div>
+<div><b>12</b><span>étapes de montage, chacune testée</span></div>
+</div>
+<nav class="scroll" aria-label="Sections"><a href="#couverture">Couverture</a><a href="#liste">Liste et prix</a><a href="#cablage">Câblage</a><a href="#plan">Plan de montage</a><a href="#attention">Points d'attention</a></nav>
+
+<figure>
+<div class="scroll"><svg viewBox="0 0 900 430" style="min-width:680px" role="img" aria-label="Le Raspberry Pi est au centre : à gauche les capteurs entrent par GPIO, I2C et SPI via le MCP3008 ; à droite il commande la pompe via un MOSFET et 3 LED, reçoit les photos de l'ESP32-CAM en Wi-Fi et envoie les mesures à l'API en HTTP.">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g id="sens"></g>
+<rect class="bx" x="240" y="262" width="130" height="154" rx="4"/><text class="b" x="305" y="335" text-anchor="middle">MCP3008</text><text class="sm" x="305" y="353" text-anchor="middle">ADC · SPI</text>
+<rect class="pi" x="440" y="20" width="150" height="396" rx="6"/><text class="b co" x="515" y="205" text-anchor="middle" style="font-size:17px">Raspberry Pi</text><text class="sm" x="515" y="225" text-anchor="middle">Python · gpiozero</text>
+<g id="links"></g>
+<rect class="bx" x="680" y="20" width="200" height="46" rx="4"/><text class="b" x="780" y="40" text-anchor="middle">ESP32-CAM</text><text class="sm" x="780" y="57" text-anchor="middle">photos · OV2640 2 Mpx</text>
+<rect class="bx" x="680" y="100" width="200" height="46" rx="4"/><text class="b" x="780" y="120" text-anchor="middle">API TechFarm</text><text class="sm" x="780" y="137" text-anchor="middle">Next.js → TimescaleDB</text>
+<rect class="bx" x="680" y="200" width="90" height="46" rx="4"/><text class="b" x="725" y="220" text-anchor="middle">MOSFET</text><text class="sm" x="725" y="237" text-anchor="middle">IRLZ44N</text>
+<rect class="bx" x="790" y="200" width="90" height="46" rx="4"/><text class="b" x="835" y="220" text-anchor="middle">Pompe</text><text class="sm" x="835" y="237" text-anchor="middle">3–5 V</text>
+<text class="sm" x="780" y="266" text-anchor="middle">+ diode 1N4007 en parallèle</text>
+<circle cx="715" cy="320" r="12" fill="var(--ok)"/><circle cx="765" cy="320" r="12" fill="var(--blu)"/><circle cx="815" cy="320" r="12" fill="var(--red)"/>
+<text class="sm" x="715" y="352" text-anchor="middle">OK</text><text class="sm" x="765" y="352" text-anchor="middle">Pompe</text><text class="sm" x="815" y="352" text-anchor="middle">Alerte</text>
+<text class="sm" x="780" y="405" text-anchor="middle">Alimentation : rails 3,3 V · 5 V · GND du Pi</text>
+</svg></div>
+<figcaption>Architecture de la maquette : le Raspberry Pi lit 7 grandeurs, commande la pompe et les voyants, reçoit les photos de l'ESP32-CAM et envoie le tout à l'API.</figcaption>
+</figure>
+</div></header>
+
+<section class="band zone" id="couverture"><div class="in">
+<h2>Couverture : chaque besoin du lot 2 a son composant</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Besoin</th><th>Composant</th><th>Type en base / destination</th><th>Couvert</th></tr></thead>
+<tbody id="cov"></tbody></table></div>
+<p class="note">Hors maquette, prévu en cible (ADR-0006) : alimentation autonome par batterie ou panneau solaire, et radio LoRa longue portée.</p>
+</div></section>
+
+<section class="band" id="liste"><div class="in">
+<h2>Liste complète : 13 pièces à acheter, 84 à 89 € selon la caméra</h2>
+<h3>Déjà en stock · 0 €</h3>
+<ul class="have"><li>Raspberry Pi</li><li>ESP32-CAM</li><li>DHT22</li><li>Breadboard</li><li>Fils de pont</li><li>Résistances</li><li>LED</li></ul>
+<h3 style="margin-top:24px">Caméra : deux scénarios</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Critère</th><th>A · ESP32-CAM (en stock)</th><th>B · OV5647 sur le Pi</th></tr></thead>
+<tbody>
+<tr><td>Coût caméra</td><td>0 € + ~4 € d'adaptateur USB si besoin</td><td>~9 € (module + nappe)</td></tr>
+<tr><td>Total à acheter</td><td id="ta"></td><td id="tb"></td></tr>
+<tr><td>Programmation</td><td>Second programme en C++ (Arduino IDE)</td><td>Le même script Python que les capteurs (picamera2)</td></tr>
+<tr><td>Alimentation</td><td>Chargeur USB 5 V séparé (≥ 500 mA)</td><td>Fournie par le Pi</td></tr>
+<tr><td>Liaison</td><td>Wi-Fi : on la place où on veut</td><td>Nappe : à moins d'un mètre du Pi environ</td></tr>
+<tr><td>Cohérence avec l'ADR-0006</td><td>Oui : préfigure les nœuds ESP32 sur le terrain</td><td>Oui : le Pi garde la caméra, comme la passerelle prévue en cible</td></tr>
+<tr><td>Verdict</td><td>Le moins cher, mais un programme et une alimentation de plus</td><td>Le plus simple à monter, environ 5 à 9 € de plus</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:24px">À acheter</h3>
+<div class="seg" role="group" aria-label="Scénario caméra"><button id="sa" aria-pressed="true">A · ESP32-CAM</button><button id="sb" aria-pressed="false">B · OV5647</button></div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Composant</th><th>Rôle</th><th class="n">Prix</th><th>Condition</th></tr></thead>
+<tbody id="buy"></tbody></table></div>
+<p class="note">Les prix sans « ~ » viennent de la liste de matériel du CDC (section 5). Ceux marqués « ~ » sont des estimations à vérifier chez le fournisseur.</p>
+</div></section>
+
+<section class="band zone" id="cablage"><div class="in">
+<h2>Câblage : 3 rails d'alimentation, 1 bus I2C, 1 bus SPI, 6 GPIO</h2>
+<p style="max-width:70ch;margin:0">On tire trois rails sur la breadboard : <b>3,3 V</b> depuis la pin 1, <b>5 V</b> depuis la pin 2 et <b>GND</b> depuis la pin 6. Chaque composant se branche ensuite sur ces rails. Les numéros « pin » sont les broches physiques du connecteur 40 broches.</p>
+<div class="scroll" style="margin-top:16px"><table class="stack">
+<thead><tr><th>Composant</th><th>Alimentation</th><th>Signal</th><th>Vers le Raspberry Pi</th></tr></thead>
+<tbody id="pins"></tbody></table></div>
+
+<div class="two">
+<figure>
+<div class="scroll"><svg id="mcp" viewBox="0 0 640 340" style="min-width:520px" role="img" aria-label="Brochage du MCP3008 : CH0 humidité du sol, CH1 pH, CH2 MQ-135 via pont diviseur ; VDD et VREF au 3,3 V ; CLK, DOUT, DIN et CS sur le bus SPI du Pi ; AGND et DGND à la masse."></svg></div>
+<figcaption>MCP3008, vu de dessus, encoche en haut : les trois capteurs analogiques arrivent à gauche, le bus SPI part à droite.</figcaption>
+</figure>
+<figure>
+<div class="scroll"><svg viewBox="0 0 600 300" style="min-width:480px" role="img" aria-label="Circuit de la pompe : GPIO18 passe par 220 ohms vers la grille du MOSFET, 10 kilo-ohms tirent la grille à la masse, la pompe est entre +5 V et le drain, la source va à la masse, une diode 1N4007 est en parallèle de la pompe, bague côté +5 V.">
+<line class="w" x1="40" y1="30" x2="560" y2="30"/><text x="40" y="20" class="b">+5 V</text>
+<line class="w" x1="40" y1="280" x2="560" y2="280"/><text x="40" y="296" class="b">GND</text>
+<line class="w" x1="340" y1="30" x2="340" y2="74"/><circle class="w" cx="340" cy="100" r="26"/><text class="b" x="340" y="105" text-anchor="middle">M</text><text x="374" y="104">Pompe</text>
+<line class="w" x1="340" y1="126" x2="340" y2="180"/>
+<line class="w" x1="470" y1="30" x2="470" y2="95"/><line class="w" x1="458" y1="95" x2="482" y2="95"/><polygon points="458,117 482,117 470,96" fill="currentColor"/><line class="w" x1="470" y1="117" x2="470" y2="165"/><line class="w" x1="340" y1="165" x2="470" y2="165"/>
+<text x="490" y="100">1N4007</text><text class="sm" x="490" y="118">bague vers +5 V</text>
+<rect class="bx" x="295" y="180" width="90" height="50" rx="4"/><text class="b" x="340" y="210" text-anchor="middle">IRLZ44N</text>
+<text class="sm" x="346" y="176" text-anchor="start">D</text><text class="sm" x="346" y="246">S</text><text class="sm" x="289" y="198" text-anchor="end">G</text>
+<line class="w" x1="340" y1="230" x2="340" y2="280"/>
+<line class="sig" x1="295" y1="205" x2="260" y2="205"/><rect class="bx" x="200" y="197" width="60" height="16"/><text class="sm" x="230" y="190" text-anchor="middle">220 Ω</text>
+<line class="sig" x1="200" y1="205" x2="160" y2="205"/><circle cx="160" cy="205" r="4" fill="var(--co)"/><text class="co" x="152" y="210" text-anchor="end">GPIO18 (pin 12)</text>
+<circle cx="275" cy="205" r="3.5" fill="currentColor"/><line class="w" x1="275" y1="205" x2="275" y2="225"/><rect class="bx" x="267" y="225" width="16" height="30"/><line class="w" x1="275" y1="255" x2="275" y2="280"/><text class="sm" x="262" y="245" text-anchor="end">10 kΩ</text>
+</svg></div>
+<figcaption>Commande de la pompe : le GPIO ouvre le MOSFET, et la diode absorbe le pic de tension quand le moteur s'arrête. Brochage IRLZ44N, face avant, pattes en bas : G · D · S.</figcaption>
+</figure>
+</div>
+
+<div class="two">
+<figure>
+<div class="scroll"><svg viewBox="0 0 420 232" style="min-width:380px" role="img" aria-label="Pont diviseur : sortie 5 V du capteur, résistance de 10 kilo-ohms, point milieu à environ 3,3 V vers le GPIO ou le MCP3008, puis 20 kilo-ohms vers la masse.">
+<text x="112" y="22">Sortie 5 V du capteur</text><circle cx="100" cy="18" r="4" fill="currentColor"/>
+<line class="w" x1="100" y1="22" x2="100" y2="40"/><rect class="bx" x="92" y="40" width="16" height="50"/><text x="120" y="70">R1 = 10 kΩ</text>
+<line class="w" x1="100" y1="90" x2="100" y2="140"/><circle cx="100" cy="115" r="3.5" fill="currentColor"/>
+<line class="sig" x1="100" y1="115" x2="240" y2="115" marker-end="url(#a1)"/><text class="co" x="250" y="112">≈ 3,3 V</text><text class="sm" x="250" y="128">GPIO17 ou CH2</text>
+<rect class="bx" x="92" y="140" width="16" height="50"/><text x="120" y="170">R2 = 20 kΩ</text>
+<line class="w" x1="100" y1="190" x2="100" y2="212"/><line class="w" x1="84" y1="212" x2="116" y2="212"/><line class="w" x1="90" y1="219" x2="110" y2="219"/><line class="w" x1="96" y1="226" x2="104" y2="226"/><text x="124" y="222">GND</text>
+</svg></div>
+<figcaption>Pont diviseur pour le débitmètre et le MQ-135 : 5 V × 20 / (10 + 20) = 3,33 V. Une GPIO ou une entrée du MCP3008 ne doit jamais recevoir 5 V.</figcaption>
+</figure>
+<figure>
+<div class="scroll" style="padding:16px"><table>
+<thead><tr><th>Voyant</th><th>GPIO</th><th>S'allume quand</th></tr></thead>
+<tbody>
+<tr><td><span class="t ok">Vert</span></td><td>GPIO22 · pin 15</td><td>mesures envoyées à l'API</td></tr>
+<tr><td><span class="t" style="color:var(--blu)">Bleu</span></td><td>GPIO27 · pin 13</td><td>pompe en marche</td></tr>
+<tr><td><span class="t" style="color:var(--red)">Rouge</span></td><td>GPIO23 · pin 16</td><td>seuil dépassé ou capteur en erreur</td></tr>
+</tbody></table></div>
+<figcaption>Chaque LED : GPIO → résistance 330 Ω → patte longue (+) ; patte courte (−) → GND.</figcaption>
+</figure>
+</div>
+</div></section>
+
+<section class="band" id="plan"><div class="in">
+<h2>Plan de montage : un composant à la fois, testé avant le suivant</h2>
+<ol class="steps" id="steps"></ol>
+</div></section>
+
+<section class="band zone" id="attention"><div class="in">
+<h2>Points d'attention avant d'acheter et de brancher</h2>
+<ul class="warn">
+<li><b>Capteur de pH :</b> vérifier sa version. La V2 fonctionne en 3,3 V et sa sortie (0–3 V) va directement sur CH1. La V1 ne fonctionne qu'en 5 V : il faut alors un pont diviseur. La sonde mesure un liquide, donc pour la démo on mesure l'eau du réservoir.</li>
+<li><b>Débitmètre :</b> vérifier sur la fiche technique son débit minimum (souvent autour de 1 L/min), car une mini-pompe débite à peu près autant. Vérifier aussi que le diamètre de son entrée correspond au tuyau de la pompe.</li>
+<li><b>MQ-135 :</b> il doit chauffer environ 24 h avant de donner des valeurs stables, et il consomme environ 150 mA sur le 5 V.</li>
+<li><b>Pompe :</b> ne jamais la faire tourner à sec. Si le Pi redémarre quand elle démarre, l'alimenter séparément (boîtier de 4 piles AA) en reliant les masses entre elles.</li>
+<li><b>ESP32-CAM :</b> elle a besoin de 5 V et d'au moins 500 mA. Si elle redémarre en boucle, c'est presque toujours l'alimentation.</li>
+<li><b>Format des mesures :</b> le format JSON envoyé à l'API est à figer avec Antoine (IoT) avant l'étape 11.</li>
+</ul>
+</div></section>
+
+<footer class="band"><div class="in">Sources : liste de matériel du CDC (<code>doc/OpenInnovation-CDC-M1B1_v3.docx.md</code>, section 5), types de capteurs de <code>backend_next/app/db/db_PostGres.sql</code>, choix de carte dans l'ADR-0006.</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NS='http://www.w3.org/2000/svg';
+/* overview: sensors + links */
+const sens=[["DHT22","temp. + hum. air",20],["BH1750","luminosité",86],["Débitmètre","débit d'eau",152],["Humidité sol","capacitif",250],["pH","Gravity",316],["MQ-135","qualité de l'air",382]];
+document.getElementById('sens').innerHTML=sens.map(([n,s,y])=>`<rect class="bx" x="20" y="${y}" width="160" height="46" rx="4"/><text class="b" x="100" y="${y+20}" text-anchor="middle">${esc(n)}</text><text class="sm" x="100" y="${y+37}" text-anchor="middle">${esc(s)}</text>`).join('');
+const L=[[180,43,440,43,"GPIO4",310],[180,109,440,109,"I2C · GPIO2/3",310],[180,175,440,175,"GPIO17 · pont 5→3,3 V",310],[180,273,240,273,"CH0",210],[180,339,240,339,"CH1",210],[180,405,240,405,"CH2",210],[370,339,440,339,"SPI",405],[680,43,590,43,"Wi-Fi",635],[590,123,680,123,"HTTP",635],[590,223,680,223,"GPIO18",635],[590,320,698,320,"3 GPIO",640],[770,223,790,223,"",0]];
+document.getElementById('links').innerHTML=L.map(([x1,y1,x2,y2,t,tx])=>`<line class="sig" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#a1)" style="color:var(--co)"/>${t?`<text class="sm" x="${tx}" y="${y1-7}" text-anchor="middle">${esc(t)}</text>`:''}`).join('');
+/* MCP3008 pinout */
+const left=[["CH0","Humidité sol (AOUT)"],["CH1","pH (sortie Po)"],["CH2","MQ-135 AO via pont"],["CH3",""],["CH4",""],["CH5",""],["CH6",""],["CH7",""]];
+const right=[["VDD",16,"3,3 V"],["VREF",15,"3,3 V"],["AGND",14,"GND"],["CLK",13,"GPIO11 · pin 23"],["DOUT",12,"GPIO9 · pin 21"],["DIN",11,"GPIO10 · pin 19"],["CS",10,"GPIO8 · pin 24"],["DGND",9,"GND"]];
+let m=`<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect class="bx" x="250" y="20" width="140" height="300" rx="6"/><path class="w" d="M310 20a10 10 0 0 0 20 0"/><text class="b" x="320" y="176" text-anchor="middle" transform="rotate(-90 320 176)">MCP3008</text>`;
+left.forEach(([p,s],i)=>{const y=45+i*35;m+=`<line class="w" x1="230" y1="${y}" x2="250" y2="${y}"/><text class="sm" x="258" y="${y+4}">${i+1} ${p}</text>`;if(s)m+=`<line class="sig" x1="150" y1="${y}" x2="228" y2="${y}" marker-end="url(#a2)" style="color:var(--co)"/><text x="144" y="${y+4}" text-anchor="end">${esc(s)}</text>`});
+right.forEach(([p,n,d],i)=>{const y=45+i*35;m+=`<line class="w" x1="390" y1="${y}" x2="410" y2="${y}"/><text class="sm" x="382" y="${y+4}" text-anchor="end">${p} ${n}</text><line class="${d.startsWith('GPIO')?'sig':'w'}" x1="410" y1="${y}" x2="470" y2="${y}"/><text ${d.startsWith('GPIO')?'class="co"':''} x="478" y="${y+4}">${esc(d)}</text>`});
+document.getElementById('mcp').innerHTML=m;
+/* coverage */
+const cov=[["Température","DHT22","temperature"],["Humidité de l'air","DHT22","humidite_air"],["Humidité du sol","Capteur capacitif + MCP3008","humidite_sol"],["Luminosité","BH1750","luminosite"],["Débit d'eau","Débitmètre DFRobot","debit_eau"],["pH","Capteur pH Gravity + MCP3008","ph"],["Qualité de l'air","MQ-135 + MCP3008","qualite_air"],["Arrosage automatique","Pompe + MOSFET + diode","action, pas de mesure"],["Détection des maladies","ESP32-CAM","photos (MinIO) → alerte (MongoDB)"],["Alertes visibles sur la maquette","3 LED","voyants locaux"]];
+document.getElementById('cov').innerHTML=cov.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><code>${esc(r[2])}</code></td><td><span class="t ok">oui</span></td></tr>`).join('');
+/* shopping list */
+const buy=[["Capteur pH Gravity","pH (CH1)",33.5,false,""],["Débitmètre DFRobot","Débit d'eau (GPIO17)",9,false,"Vérifier le débit minimum"],["Carte microSD 32 Go","Système du Pi",6,true,"Si le Pi n'en a pas"],["BH1750","Luminosité (I2C)",5.9,false,""],["Capteur d'humidité du sol capacitif","Humidité du sol (CH0)",5.32,false,""],["Jardinière + terreau + plants","Le support de la maquette",5,true,""],["MCP3008","Convertisseur analogique → numérique",4.5,false,"Indispensable avec le Pi"],["MQ-135","Qualité de l'air (CH2)",4,false,""],["ESP32-CAM-MB","Programmer l'ESP32-CAM en USB",4,true,"Si pas d'adaptateur USB-TTL","a"],["Caméra OV5647 + nappe","Détection des maladies (port CSI)",9,true,"Pi 5 : nappe 22→15 broches","b"],["Mini-pompe 3–5 V","Arrosage",3,false,""],["Tuyau silicone + réservoir","Circuit d'eau",2,true,"Bocal de récupération possible"],["MOSFET IRLZ44N","Commande de la pompe",1,false,"Modèle logic-level obligatoire"],["Diode 1N4007","Protection du MOSFET",0.5,true,""]];
+const eur=v=>v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const rows=sc=>buy.filter(r=>!r[5]||r[5]===sc);
+const sum=sc=>{const R=rows(sc),t=R.reduce((a,r)=>a+r[2],0);return[t,t-R.filter(r=>/^Si /.test(r[4])).reduce((a,r)=>a+r[2],0),R.length]};
+['a','b'].forEach(sc=>{const[t,f]=sum(sc);document.getElementById('t'+sc).textContent=`≈ ${eur(t)} (≈ ${eur(f)} sans les achats conditionnels)`});
+const render=sc=>{const[t,f,n]=sum(sc);document.getElementById('buy').innerHTML=rows(sc).map(([n,r,p,e,c])=>`<tr><td>${esc(n)}</td><td>${esc(r)}</td><td class="n">${e?'~ ':''}${eur(p)}</td><td class="${/^Si /.test(c)?'mu':c?'wa':''}">${esc(c||'—')}</td></tr>`).join('')+`<tr class="tot"><td>Total</td><td>${n} pièces</td><td class="n">≈ ${eur(t)}</td><td>≈ ${eur(f)} sans les achats conditionnels</td></tr>`;document.getElementById('sa').setAttribute('aria-pressed',sc==='a');document.getElementById('sb').setAttribute('aria-pressed',sc==='b')};
+document.getElementById('sa').addEventListener('click',()=>render('a'));
+document.getElementById('sb').addEventListener('click',()=>render('b'));
+render('a');
+/* pin map */
+const pins=[["Rails breadboard","3,3 V ← pin 1 · 5 V ← pin 2 · GND ← pin 6","—","Pins 1, 2, 6"],["DHT22","3,3 V · GND","DATA + 10 kΩ vers 3,3 V","GPIO4 · pin 7"],["BH1750","3,3 V · GND · ADDR → GND","SDA · SCL (adresse 0x23)","GPIO2 · pin 3 · GPIO3 · pin 5"],["MCP3008","VDD + VREF → 3,3 V · AGND + DGND → GND","CLK · DOUT · DIN · CS","pins 23 · 21 · 19 · 24 (voir schéma)"],["Humidité du sol","3,3 V · GND","AOUT","MCP3008 CH0"],["Capteur pH","3,3 V (V2) · GND","Po","MCP3008 CH1"],["MQ-135","5 V · GND","AO → pont 10 k/20 k (DO non utilisé)","MCP3008 CH2"],["Débitmètre","rouge 5 V · noir GND","jaune → pont 10 k/20 k","GPIO17 · pin 11"],["Pompe","+5 V via MOSFET","grille IRLZ44N (voir schéma)","GPIO18 · pin 12"],["LED ×3","GND (patte courte)","330 Ω en série","GPIO22 · 27 · 23 (pins 15 · 13 · 16)"],["ESP32-CAM (scénario A)","chargeur USB 5 V séparé via ESP32-CAM-MB","Wi-Fi","aucun fil, HTTP vers le Pi"],["OV5647 (scénario B)","fournie par la nappe","nappe CSI, contacts côté connecteur","port caméra du Pi"]];
+document.getElementById('pins').innerHTML=pins.map(r=>`<tr>${r.map((c,i)=>i===0?`<td><b>${esc(c)}</b></td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+/* steps */
+const steps=[["Préparer le Raspberry Pi","Installer Raspberry Pi OS Lite, activer SSH et le Wi-Fi, puis activer I2C et SPI avec raspi-config.","ls /dev/spidev0.0 et i2cdetect -y 1 répondent"],["Tirer les rails d'alimentation","3,3 V, 5 V et GND sur la breadboard, Pi éteint pendant le câblage.","multimètre : 3,3 V et 5 V sur les rails"],["DHT22","Câbler DATA sur GPIO4 avec la résistance de 10 kΩ, puis lire avec adafruit-circuitpython-dht.","température et humidité cohérentes avec la pièce"],["BH1750","Câbler SDA/SCL, ADDR à la masse, puis lire avec smbus2.","i2cdetect affiche 0x23 ; la valeur monte avec une lampe"],["MCP3008 + humidité du sol","Poser la puce encoche en haut, câbler le SPI, puis lire CH0 avec gpiozero.MCP3008.","noter la valeur à l'air (sec) et dans l'eau (humide) : ce sont les bornes de calibration"],["pH et MQ-135","pH sur CH1, MQ-135 sur CH2 via le pont diviseur. Laisser le MQ-135 chauffer 24 h.","pH ≈ 7 dans l'eau du robinet ; le MQ-135 varie quand on souffle dessus"],["Débitmètre","Signal par le pont diviseur sur GPIO17, compter les impulsions avec DigitalInputDevice.","les impulsions augmentent quand l'eau coule"],["Pompe + MOSFET + diode","Monter le circuit du schéma, pompe dans l'eau, commande via OutputDevice(18).","marche/arrêt depuis Python ; le Pi ne redémarre pas"],["LED","3 LED avec 330 Ω sur GPIO22, 27 et 23.","chaque LED s'allume avec LED(n).on()"],["Caméra","A : flasher l'exemple CameraWebServer de l'ESP32-CAM et l'adapter pour envoyer une photo au Pi. B : brancher la nappe OV5647 Pi éteint, puis capturer avec picamera2.","A : une photo arrive via le Wi-Fi · B : rpicam-still -o test.jpg produit une image"],["Script de collecte","Une boucle Python lit les 7 grandeurs, les envoie à l'API en HTTP et applique la règle d'arrosage (seuil d'humidité, pas de pluie annoncée par Open-Meteo).","les mesures apparaissent dans le tableau de bord TechFarm"],["Assemblage final","Jardinière, réservoir, tuyau et capteurs fixés ; Pi et breadboard à l'abri de l'eau.","démo complète : sol sec → pompe + LED bleue → humidité remonte → arrêt"]];
+document.getElementById('steps').innerHTML=steps.map(([t,d,x])=>`<li><h3>${esc(t)}</h3><p>${esc(d)}</p><p class="test">Test : ${esc(x)}</p></li>`).join('');
+}
+</script>
+</body>
+</html>
