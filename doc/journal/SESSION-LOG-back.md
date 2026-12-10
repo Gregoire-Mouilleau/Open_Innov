@@ -20,6 +20,28 @@ Remplir en 5 min max à la fin de chaque session.
 
 ---
 
+## 2026-06-18 — Session 4 (Prise de contexte front + Mise en place workflow Grégoire)
+
+**Objectif visé :** Intégrer les avancées front de Grégoire et lui donner un workflow identique au backend.
+
+**Fait :**
+- Prise de contexte complète du projet (exploration `mobile/` — 45 fichiers JS, Blocs 1-4 partiellement faits)
+- Renommage `SESSION-LOG.md` → `SESSION-LOG-back.md` (git mv, historique préservé)
+- Création `doc/journal/SESSION-LOG-front.md` — journal Grégoire, Session 0 pré-remplie
+- Création `mobile/CLAUDE.md` — workflow identique (plan numéroté, GO explicite, fin d'étape, procédure save-session documentée en texte)
+- Création `mobile/ROADMAP.md` — 6 blocs inférés depuis le code existant
+- Création `doc/adr/0005-decisions-front-expo.md` — 4 décisions front formalisées (breakpoint 820px, widgets draggables, i18n maison, AsyncStorage → SecureStore planifié)
+- Mise à jour `CLAUDE.md` racine : blocs 1-4 passés à `[x]`, ADR-0005 ajouté, pointeur SESSION-LOG-back
+- Mise à jour `README.md` : structure projet complète, `.env` mobile, endpoints manquants (alertes, capteurs, caméras, cultures, rôles, `/users/me`, `change-password`)
+
+**Bloqué / pas fait :** Aucun blocage. Pas de développement fonctionnel — session orientée organisation et documentation.
+
+**Décision prise :** Option B journaux séparés (SESSION-LOG-back / SESSION-LOG-front) pour éviter les conflits git en parallèle. ADR-0005 créé.
+
+**Prochain démarrage :** Bloc 5 — CI/CD self-hosted runner (GitHub Actions + runner local, ADR-0002).
+
+---
+
 ## 2026-06-15 — Session 3 (Vérification BDD + Documentation TimescaleDB)
 
 **Objectif visé :** Tester et comprendre les données seedées dans TimescaleDB.
