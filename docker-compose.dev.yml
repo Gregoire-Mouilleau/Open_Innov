@@ -46,7 +46,30 @@ services:
       timeout: 5s
       retries: 5
 
+  ai:
+    build: ./ai_service
+    container_name: techfarm_ai_dev
+    env_file:
+      - ./backend_next/.env
+    environment:
+      POSTGRES_HOST: postgres      # nom du service Postgres dans le réseau Docker
+      POSTGRES_PORT: "5432"
+      AI_RUN_INTERVAL_MIN: "60"    # relance irrigation + anomalies toutes les heures
+    ports:
+      - "8000:8000"
+    volumes:
+      - ai_models:/srv/models      # modèles entraînés conservés entre redémarrages
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres_dev_data:
   mongo_dev_data:
   minio_dev_data:
+  ai_models:

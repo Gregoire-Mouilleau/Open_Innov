@@ -98,8 +98,21 @@ Décisions techniques dans `doc/adr/`.
 
 ---
 
+## Bloc 9 — Service IA ✅ (session 2026-12-10)
+**Objectif :** Recommandations d'irrigation et détection d'anomalies capteurs.
+
+- [x] 9.1 — `ai_service/` (FastAPI + scikit-learn), table `prediction_ia`, service `ai` dans le compose
+- [x] 9.2 — Prévision d'irrigation à 24 h (gradient boosting pré-entraîné sur simulateur de bilan hydrique + open-meteo + plages des cultures)
+- [x] 9.3 — Détection d'anomalies (règles + IsolationForest) → table `alerte`, mesures marquées `qualite = 0`
+- [x] 9.4 — Route `GET/POST /api/predictions`, scripts de démo, tests unitaires
+- [ ] 9.5 — Widget « Irrigation IA » dans l'app mobile
+- [ ] 9.6 — Détection de maladies par image (caméras / MinIO)
+
+**Livrables :** `curl -X POST localhost:8000/run` → prévisions et alertes en BDD. Voir `ai_service/README.md`.
+
+---
+
 ## Hors périmètre (backend externe)
 Ces éléments sont gérés par l'équipe backend externe — TechFarm les consomme via les BDD partagées :
 - Ingestion temps réel des capteurs IoT (MQTT/HTTP)
 - Génération automatique des alertes selon seuils
-- Modèles IA qui peuplent `predictions_ia`

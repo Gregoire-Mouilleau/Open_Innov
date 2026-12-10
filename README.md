@@ -12,6 +12,7 @@ Open_Innov/
     app/db/             ← Scripts SQL
     scripts/seed.ts     ← Seed BDD
   mobile/               ← Expo / React Native (terrain)
+  ai_service/           ← Service IA Python (irrigation + anomalies)
   ROADMAP.md            ← État d'avancement
 ```
 
@@ -79,6 +80,7 @@ npm run db:seed
 | MinIO API | http://localhost:9000 | Stockage fichiers S3 |
 | MinIO Console | http://localhost:9001 | Interface web MinIO |
 | SonarQube | http://localhost:9100 | Analyse qualité de code (audit) |
+| Service IA | http://localhost:8000/docs | Prévisions irrigation + anomalies |
 
 **Identifiants MinIO console** : `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` dans `backend_next/.env`
 
