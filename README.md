@@ -78,6 +78,7 @@ npm run db:seed
 | MongoDB | localhost:27017 | Alertes + IA |
 | MinIO API | http://localhost:9000 | Stockage fichiers S3 |
 | MinIO Console | http://localhost:9001 | Interface web MinIO |
+| SonarQube | http://localhost:9100 | Analyse qualité de code (audit) |
 
 **Identifiants MinIO console** : `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` dans `backend_next/.env`
 
@@ -165,6 +166,39 @@ Paramètres :
 | GET | `/api/users` | Liste des utilisateurs (admin requis) |
 | PUT | `/api/users/[id]` | Modifier un utilisateur (admin requis) |
 | DELETE | `/api/users/[id]` | Supprimer un utilisateur (admin requis) |
+
+## Tests
+
+Tests unitaires backend avec **Vitest** (logique d'authentification & permissions).
+
+```bash
+cd backend_next
+npm run test            # lance les tests
+npm run test:coverage   # tests + rapport de couverture (génère coverage/lcov.info)
+```
+
+Le rapport `coverage/lcov.info` est consommé par SonarQube (couverture visible dans le dashboard).
+
+## Analyse de code (SonarQube)
+
+Stack d'audit qualité, découplée de l'application (compose dédié `docker-compose.sonar.yml`).
+
+```bash
+# 1. Démarrer le serveur (premier boot ~2 min, ~2-3 Go RAM)
+docker compose -f docker-compose.sonar.yml up -d
+
+# 2. Ouvrir http://localhost:9100 (admin/admin au 1er login, changement de mot de passe imposé)
+#    Puis My Account > Security > générer un token
+
+# 3. Lancer les analyses (remplacer <token>)
+SONAR_TOKEN=<token> docker compose -f docker-compose.sonar.yml --profile scan run --rm scanner_backend
+SONAR_TOKEN=<token> docker compose -f docker-compose.sonar.yml --profile scan run --rm scanner_mobile
+
+# 4. Arrêter le serveur quand inutilisé (libère ~2-3 Go RAM)
+docker compose -f docker-compose.sonar.yml stop
+```
+
+> Nécessite la dernière version community de SonarQube (analyseur TypeScript récent compatible `moduleResolution: bundler` de Next.js 16).
 
 ## Développement
 ```bash

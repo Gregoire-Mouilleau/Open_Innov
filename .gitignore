@@ -3,6 +3,11 @@
 .env.local
 .env.*.local
 # .env.example est volontairement committé (pas de secrets dedans)
+# Notes locales (identifiants SonarQube, jetons)
+memory/
+
+# ─── SonarQube (dossiers de travail du scanner) ───────────────────────────────
+.scannerwork/
 
 # ─── Dependencies ─────────────────────────────────────────────────────────────
 node_modules/
